@@ -4,7 +4,11 @@ import { formatRupiah } from './config.js';
 let initialized = false, cart = [], searchQuery = '', selectedCat = 'Semua';
 let diskonPersen = 0, pajakPersen = 0, defaultsLoaded = false, lastReceipt = null;
 
-const getProducts = () => (window.APP_DATA && Array.isArray(window.APP_DATA.produk) ? window.APP_DATA.produk : []);
+const isProductVisible = p => {
+  const status = String(p?.status ?? '').trim().toLowerCase();
+  return status !== 'nonaktif' && status !== 'deleted';
+};
+const getProducts = () => (window.APP_DATA && Array.isArray(window.APP_DATA.produk) ? window.APP_DATA.produk.filter(isProductVisible) : []);
 const getSettings = () => (window.APP_DATA && window.APP_DATA.pengaturan ? window.APP_DATA.pengaturan : {});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -184,8 +188,8 @@ export function renderPos() {
   const cats = ['Semua', ...new Set(products.map(p => p.kategori || 'Umum').filter(Boolean))];
   catsEl.innerHTML = cats.map(c => `<button type="button" class="pos-cat-btn ${c === selectedCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
 
-  const q = searchQuery.toLowerCase();
-  const filtered = products.filter(p => (selectedCat === 'Semua' || (p.kategori || 'Umum') === selectedCat) && (!q || `${p.nama} ${p.sku}`.toLowerCase().includes(q)));
+  const q = String(searchQuery || '').trim().toLowerCase();
+  const filtered = products.filter(p => (selectedCat === 'Semua' || (p.kategori || 'Umum') === selectedCat) && (!q || `${p.nama ?? ''} ${p.sku ?? ''} ${p.kategori ?? ''}`.toLowerCase().includes(q)));
   gridEl.innerHTML = filtered.length ? filtered.map(p => {
     const stok = Number(p.stok) || 0;
     return `<button type="button" class="glass-card pos-item ${stok <= 0 ? 'out' : ''}" data-id="${esc(p.id)}" ${stok <= 0 ? 'disabled' : ''}><div class="pos-item-name">${esc(p.nama)}</div><div class="pos-item-price">${formatRupiah(p.harga_jual)}</div><div class="pos-item-stok">${stok <= 0 ? 'Habis' : `Stok: ${stok} ${esc(p.satuan || 'pcs')}`}</div></button>`;

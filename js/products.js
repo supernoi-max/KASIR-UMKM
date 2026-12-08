@@ -5,7 +5,11 @@ let initialized = false;
 let searchQuery = '';
 let selectedCat = 'Semua';
 
-const getProducts = () => (window.APP_DATA && Array.isArray(window.APP_DATA.produk) ? window.APP_DATA.produk : []);
+const isProductVisible = p => {
+  const status = String(p?.status ?? '').trim().toLowerCase();
+  return status !== 'nonaktif' && status !== 'deleted';
+};
+const getProducts = () => (window.APP_DATA && Array.isArray(window.APP_DATA.produk) ? window.APP_DATA.produk.filter(isProductVisible) : []);
 
 function toast(msg, type = 'ok') {
   const box = document.getElementById('toast-container');
@@ -107,10 +111,10 @@ export function renderProducts() {
   const cats = ['Semua', ...new Set(products.map(p => p.kategori || 'Umum').filter(Boolean))];
   catEl.innerHTML = cats.map(c => `<option value="${esc(c)}" ${c === selectedCat ? 'selected' : ''}>${esc(c)}</option>`).join('');
 
-  const q = searchQuery.toLowerCase();
+  const q = String(searchQuery || '').trim().toLowerCase();
   const filtered = products.filter(p => {
     const matchCat = selectedCat === 'Semua' || (p.kategori || 'Umum') === selectedCat;
-    const matchQ = !q || `${p.nama} ${p.sku} ${p.kategori}`.toLowerCase().includes(q);
+    const matchQ = !q || `${p.nama ?? ''} ${p.sku ?? ''} ${p.kategori ?? ''}`.toLowerCase().includes(q);
     return matchCat && matchQ;
   });
 
