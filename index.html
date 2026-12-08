@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0ea5e9">
+  <title>UMKM POS Glass</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230ea5e9'/%3E%3Cpath d='M16 24h32l-3 24H19l-3-24zm8-6a8 8 0 0 1 16 0' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Modal Setup Awal URL GAS -->
+  <div id="setup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="modal-box glass-card">
+      <div class="modal-header">
+        <h2 id="setup-title">Hubungkan Database Google Sheets</h2>
+        <p>Masukkan URL Web App Google Apps Script Anda untuk memulai.</p>
+      </div>
+      <form id="setup-form">
+        <div class="form-group">
+          <label for="setup-gas-url">URL Web App GAS</label>
+          <input id="setup-gas-url" type="url" class="glass-input" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </div>
+        <p id="setup-status" class="status-text"></p>
+        <div class="modal-actions">
+          <button type="button" id="btn-test-gas" class="btn btn-ghost">Test Koneksi</button>
+          <button type="submit" id="btn-save-gas" class="btn btn-primary">Simpan &amp; Lanjut</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Layar Kunci PIN 6 Digit -->
+  <section id="lock-screen" class="lock-screen hidden" aria-label="Layar Kunci PIN">
+    <div class="lock-card glass-card">
+      <div class="brand-logo" style="margin: 0 auto; width: 48px; height: 48px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="lock-title" id="lock-store-name">UMKM POS Glass</h1>
+      <p class="lock-subtitle">Masukkan 6 digit PIN untuk membuka</p>
+
+      <div id="pin-dots" class="pin-dots" aria-hidden="true">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <p id="pin-error" class="pin-error" role="alert"></p>
+
+      <div id="pin-numpad" class="numpad">
+        <button type="button" class="numpad-btn" data-key="1">1</button>
+        <button type="button" class="numpad-btn" data-key="2">2</button>
+        <button type="button" class="numpad-btn" data-key="3">3</button>
+        <button type="button" class="numpad-btn" data-key="4">4</button>
+        <button type="button" class="numpad-btn" data-key="5">5</button>
+        <button type="button" class="numpad-btn" data-key="6">6</button>
+        <button type="button" class="numpad-btn" data-key="7">7</button>
+        <button type="button" class="numpad-btn" data-key="8">8</button>
+        <button type="button" class="numpad-btn" data-key="9">9</button>
+        <button type="button" class="numpad-btn numpad-fn" data-action="clear">Hapus</button>
+        <button type="button" class="numpad-btn" data-key="0">0</button>
+        <button type="button" class="numpad-btn numpad-fn" data-action="backspace" aria-label="Hapus satu digit">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+            <line x1="18" y1="9" x2="12" y2="15"></line>
+            <line x1="12" y1="9" x2="18" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell">
+    <aside class="sidebar glass-card" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-logo" id="sidebar-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="topbar-title" id="sidebar-store-name">UMKM Store</div>
+          <div class="topbar-sub">POS Glossy Glass</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="pos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Kasir</span>
+        </button>
+        <button type="button" class="nav-item" data-view="products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>Produk</span>
+        </button>
+        <button type="button" class="nav-item" data-view="expenses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Pengeluaran</span>
+        </button>
+        <button type="button" class="nav-item" data-view="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Laporan</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btn-lock-desktop" class="btn btn-ghost" style="width: 100%;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Kunci Layar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar glass-card">
+        <div class="topbar-brand">
+          <div class="brand-logo topbar-mobile-brand" id="mobile-logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          </div>
+          <div>
+            <div id="page-title" class="topbar-title">Kasir</div>
+            <div id="mobile-store-name" class="topbar-sub topbar-mobile-brand">UMKM Store</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="sync-pill" title="Status koneksi database">
+            <span id="sync-dot" class="sync-dot"></span>
+            <span id="sync-label">Menunggu</span>
+          </div>
+          <button type="button" id="btn-lock-mobile" class="btn btn-ghost btn-icon" title="Kunci Layar" aria-label="Kunci Layar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="app-content" class="app-content">
+        <section id="view-pos" class="view-section active">
+          <div class="glass-card placeholder-panel">
+            <h2>Modul Kasir (POS)</h2>
+            <p>Siap dihubungkan dengan modul <code>js/pos.js</code>.</p>
+          </div>
+        </section>
+        <section id="view-products" class="view-section">
+          <div class="glass-card placeholder-panel">
+            <h2>Master Produk</h2>
+            <p>Siap dihubungkan dengan modul <code>js/products.js</code>.</p>
+          </div>
+        </section>
+        <section id="view-expenses" class="view-section">
+          <div class="glass-card placeholder-panel">
+            <h2>Pengeluaran</h2>
+            <p>Siap dihubungkan dengan modul <code>js/expenses.js</code>.</p>
+          </div>
+        </section>
+        <section id="view-reports" class="view-section">
+          <div class="glass-card placeholder-panel">
+            <h2>Dashboard &amp; Laporan Laba-Rugi</h2>
+            <p>Siap dihubungkan dengan modul <code>js/reports.js</code>.</p>
+          </div>
+        </section>
+        <section id="view-settings" class="view-section">
+          <div class="glass-card placeholder-panel">
+            <h2>Pengaturan Aplikasi</h2>
+            <p>Siap dihubungkan dengan modul <code>js/settings.js</code>.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav glass-card" aria-label="Navigasi Mobile">
+      <button type="button" class="nav-item active" data-view="pos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Kasir</span>
+      </button>
+      <button type="button" class="nav-item" data-view="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>Produk</span>
+      </button>
+      <button type="button" class="nav-item" data-view="expenses">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Biaya</span>
+      </button>
+      <button type="button" class="nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Laporan</span>
+      </button>
+      <button type="button" class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Setelan</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { getGasUrl, setGasUrl, loadSavedTheme, applyTheme, saveThemeToLocal, STORAGE_KEYS } from './js/config.js';
+    import { pingGas, initData } from './js/api.js';
+    import { initAuth, lockApp, setExpectedPinHash } from './js/auth.js';
+    import { initPos } from './js/pos.js';
+    import { initProducts } from './js/products.js';
+    import { initExpenses } from './js/expenses.js';
+    import { initReports } from './js/reports.js';
+
+    const VIEW_TITLES = {
+      pos: 'Kasir',
+      products: 'Master Produk',
+      expenses: 'Pengeluaran',
+      reports: 'Laporan Laba-Rugi',
+      settings: 'Pengaturan'
+    };
+
+    loadSavedTheme();
+
+    const syncDot = document.getElementById('sync-dot');
+    const syncLabel = document.getElementById('sync-label');
+    const setupModal = document.getElementById('setup-modal');
+    const setupForm = document.getElementById('setup-form');
+    const setupInput = document.getElementById('setup-gas-url');
+    const setupStatus = document.getElementById('setup-status');
+
+    function setSyncState(state, text) {
+      syncDot.className = `sync-dot ${state}`;
+      syncLabel.textContent = text;
+    }
+
+    function switchView(view) {
+      document.querySelectorAll('.view-section').forEach(el => {
+        el.classList.toggle('active', el.id === `view-${view}`);
+      });
+      document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      document.getElementById('page-title').textContent = VIEW_TITLES[view] || 'Kasir';
+      if (view === 'pos') initPos();
+      if (view === 'products') initProducts();
+      if (view === 'expenses') initExpenses();
+      if (view === 'reports') initReports();
+    }
+
+    document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById('btn-lock-desktop').addEventListener('click', lockApp);
+    document.getElementById('btn-lock-mobile').addEventListener('click', lockApp);
+
+    async function loadAppData() {
+      setSyncState('', 'Sinkronisasi...');
+      try {
+        const data = await initData();
+        window.APP_DATA = data;
+        const p = data.pengaturan || {};
+        if (p.nama_toko) {
+          document.getElementById('sidebar-store-name').textContent = p.nama_toko;
+          document.getElementById('mobile-store-name').textContent = p.nama_toko;
+          document.getElementById('lock-store-name').textContent = p.nama_toko;
+        }
+        if (p.pin_hash) {
+          localStorage.setItem(STORAGE_KEYS.PIN_HASH_CACHE, p.pin_hash);
+          setExpectedPinHash(p.pin_hash);
+        }
+        const theme = {
+          tema_warna: p.tema_warna,
+          glass_opacity: p.glass_opacity,
+          glass_blur: p.glass_blur
+        };
+        applyTheme(theme);
+        saveThemeToLocal(theme);
+        setSyncState('online', 'Terhubung');
+        window.dispatchEvent(new CustomEvent('app-data-ready', { detail: data }));
+      } catch (err) {
+        setSyncState('error', 'Offline');
+        console.warn('InitData gagal:', err.message);
+      }
+    }
+
+    async function startApp() {
+      const url = getGasUrl();
+      if (!url) {
+        setupModal.classList.remove('hidden');
+        return;
+      }
+      initAuth({
+        onUnlock: () => loadAppData()
+      });
+    }
+
+    document.getElementById('btn-test-gas').addEventListener('click', async () => {
+      const url = setupInput.value.trim();
+      if (!url) return;
+      setupStatus.className = 'status-text';
+      setupStatus.textContent = 'Menguji koneksi...';
+      try {
+        await pingGas(url);
+        setupStatus.className = 'status-text ok';
+        setupStatus.textContent = 'Koneksi berhasil! URL valid.';
+      } catch (err) {
+        setupStatus.className = 'status-text err';
+        setupStatus.textContent = `Gagal: ${err.message}`;
+      }
+    });
+
+    setupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = setupInput.value.trim();
+      if (!url) return;
+      setGasUrl(url);
+      setupModal.classList.add('hidden');
+      startApp();
+    });
+
+    initPos();
+    startApp();
+  </script>
+</body>
+</html>
